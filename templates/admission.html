@@ -7,6 +7,52 @@
 <link rel="stylesheet" href="/static/css/admission.css" />
 <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+<style>
+    .ceat-tab-content {
+        display: none;
+        animation: ceatFadeIn 0.22s ease-out;
+    }
+
+    .ceat-tab-content.active {
+        display: block;
+    }
+
+    @keyframes ceatFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .ceat-tab-btn.active,
+    .ceat-tab-btn.active:hover,
+    .ceat-tab-btn.active:focus,
+    .ceat-tab-btn.active:focus-visible {
+        background-color: #2563eb !important;
+        border-color: #2563eb !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        outline: none;
+    }
+
+    .ceat-tab-btn.active:focus-visible {
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .ceat-tab-btn.active .ceat-tab-icon {
+        color: #ffffff !important;
+    }
+
+    .ceat-tab-btn.active .ceat-tab-badge {
+        background-color: rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+    }
+</style>
 {% endblock head %}
 
 {% block body %}
@@ -365,24 +411,86 @@
                                 </div>
                             </div>
 
-                            <div class="relative pl-12">
+                            <div class="relative pl-12" id="ceat-resources">
                                 <div
                                     class="absolute left-0 top-1 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center border-2 border-white shadow-sm z-10">
                                     <span class="text-blue-600 font-bold text-sm">2</span>
                                 </div>
                                 <h4 class="text-lg font-bold text-gray-800">Exam Registration</h4>
-                                <p class="text-gray-600 text-sm mb-3">Register for the admission test. Prepare using the
-                                    resources below.</p>
-                                <div class="flex flex-wrap gap-3">
-                                    <a href="{% static 'pdfs/Model_Question_Paper.pdf' %}" target="_blank"
-                                        class="inline-flex items-center text-sm px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">
-                                        <span class="material-symbols-outlined text-sm mr-2">description</span> Model
-                                        Question Paper
-                                    </a>
-                                    <a href="{% static 'pdfs/Syllabus.pdf' %}" target="_blank"
-                                        class="inline-flex items-center text-sm px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition">
-                                        <span class="material-symbols-outlined text-sm mr-2">menu_book</span> Syllabus
-                                    </a>
+                                <p class="text-gray-600 text-sm mb-4">Register for the Christ Engineering Aptitude Test
+                                    (CEAT). Review the overview and prepare using the branch-wise model question papers
+                                    and syllabus below.</p>
+
+                                <div class="-ml-10 sm:ml-0 relative z-10 mb-5 p-3 sm:p-4 rounded-xl bg-blue-50 border border-blue-100">
+                                    <div
+                                        class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-800 mb-2.5">
+                                        <span class="material-symbols-outlined text-base text-blue-600">info</span>
+                                        <span>CEAT Overview for Students &amp; Parents</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2.5">
+                                        {% for doc in ceat_overviews %}
+                                        <a href="{% static doc.pdf_path %}" target="_blank" rel="noopener noreferrer"
+                                            class="group inline-flex items-center gap-2 text-xs sm:text-sm px-3 sm:px-3.5 py-2 bg-white border border-blue-200 text-blue-700 font-medium rounded-lg hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">
+                                            <span class="material-symbols-outlined text-base shrink-0">picture_as_pdf</span>
+                                            <span>{{ doc.label }}</span>
+                                            <span
+                                                class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 group-hover:bg-white/20 group-hover:text-white transition-colors shrink-0">{{ doc.lang }}</span>
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="-ml-10 sm:ml-0 relative z-10 border border-gray-200 rounded-xl bg-gray-50 p-3 sm:p-4">
+                                    <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-3 mb-4" role="tablist"
+                                        aria-label="CEAT Preparation Documents">
+                                        {% for tab in ceat_tabs %}
+                                        <button type="button" role="tab" id="ceat-tab-btn-{{ tab.id }}"
+                                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                                            aria-controls="ceat-tab-panel-{{ tab.id }}"
+                                            onclick="switchCeatTab('{{ tab.id }}')"
+                                            class="ceat-tab-btn {% if forloop.first %}active{% endif %} max-w-full inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-gray-700 border border-gray-200 hover:border-blue-300 hover:text-blue-700 text-left">
+                                            <span class="material-symbols-outlined text-base ceat-tab-icon shrink-0">{{ tab.icon }}</span>
+                                            <span class="sm:whitespace-nowrap">{{ tab.label }}</span>
+                                            <span
+                                                class="ceat-tab-badge text-xs px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-600 shrink-0">{{ tab.items|length }}</span>
+                                        </button>
+                                        {% endfor %}
+                                    </div>
+
+                                    {% for tab in ceat_tabs %}
+                                    <div id="ceat-tab-panel-{{ tab.id }}" role="tabpanel"
+                                        aria-labelledby="ceat-tab-btn-{{ tab.id }}"
+                                        class="ceat-tab-content {% if forloop.first %}active{% endif %}">
+                                        <p class="text-xs text-gray-500 mb-3">{{ tab.description }}</p>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                                            {% for item in tab.items %}
+                                            <a href="{% static item.pdf_path %}" target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="group flex items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-500 hover:shadow-md transition-all min-w-0">
+                                                <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                                                    <span
+                                                        class="shrink-0 w-10 h-8 sm:w-11 sm:h-9 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px] sm:text-xs flex items-center justify-center border border-blue-100 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors">
+                                                        {{ item.code }}
+                                                    </span>
+                                                    <div class="flex-1 min-w-0">
+                                                        <p
+                                                            class="text-xs sm:text-sm font-semibold text-gray-800 group-hover:text-blue-700 transition-colors leading-snug break-words">
+                                                            {{ item.name }}</p>
+                                                        <p class="text-[11px] sm:text-xs text-gray-500">{{ tab.doc_label }}</p>
+                                                    </div>
+                                                </div>
+                                                <span
+                                                    class="material-symbols-outlined text-lg text-gray-400 group-hover:text-blue-600 shrink-0 transition-colors">open_in_new</span>
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+
+                                    <p class="text-xs text-gray-500 mt-3 pt-2.5 border-t border-gray-200/80">
+                                        Note: Syllabus and model question paper differ by branch opted. Students opting
+                                        for CSBS answer Statistics instead of Chemistry in Part B.
+                                    </p>
                                 </div>
                             </div>
 
@@ -643,3 +751,30 @@
         </div>
     </div>
     {% endblock body %}
+
+    {% block script %}
+    <script>
+        function switchCeatTab(tabId) {
+            var buttons = document.querySelectorAll('.ceat-tab-btn');
+            var panels = document.querySelectorAll('.ceat-tab-content');
+
+            buttons.forEach(function (btn) {
+                var isTarget = btn.id === 'ceat-tab-btn-' + tabId;
+                btn.classList.toggle('active', isTarget);
+                btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+            });
+
+            panels.forEach(function (panel) {
+                var isTarget = panel.id === 'ceat-tab-panel-' + tabId;
+                panel.classList.toggle('active', isTarget);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var hash = window.location.hash.replace('#', '');
+            if (hash === 'syllabus' || hash === 'model-paper') {
+                switchCeatTab(hash);
+            }
+        });
+    </script>
+    {% endblock script %}

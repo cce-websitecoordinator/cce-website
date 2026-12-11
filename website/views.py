@@ -64,13 +64,79 @@ def events_page(request):
     return render(request, "Events.html", context=context)
 
 
+CEAT_OVERVIEWS = (
+    {
+        "label": "CEAT Overview (English)",
+        "lang": "EN",
+        "pdf_path": "pdfs/ceat/CEAT_Overview_English.pdf",
+    },
+    {
+        "label": "CEAT Overview (Malayalam)",
+        "lang": "ML",
+        "pdf_path": "pdfs/ceat/CEAT_Overview_Malayalam.pdf",
+    },
+)
+
+CEAT_BRANCHES = (
+    {"code": "CE", "name": "Civil Engineering"},
+    {"code": "CSE", "name": "Computer Science & Engineering"},
+    {"code": "CSDS", "name": "Computer Science & Engineering (Data Science)"},
+    {"code": "CSBS", "name": "Computer Science & Engineering (Business Systems)"},
+    {"code": "ECE", "name": "Electronics & Communication Engineering"},
+    {"code": "EEE", "name": "Electrical & Electronics Engineering"},
+    {"code": "ME", "name": "Mechanical Engineering"},
+)
+
+CEAT_TAB_SPECS = (
+    {
+        "id": "model-paper",
+        "label": "Model Question Papers",
+        "icon": "description",
+        "suffix": "Model_Question_Paper_2027",
+        "doc_label": "CEAT Model Question Paper",
+        "description": "Branch-wise CEAT sample question papers to practice exam format, question patterns, and timing.",
+    },
+    {
+        "id": "syllabus",
+        "label": "Syllabus",
+        "icon": "menu_book",
+        "suffix": "Syllabus_2027",
+        "doc_label": "CEAT Syllabus",
+        "description": "Detailed branch-wise CEAT entrance syllabus covering core subjects, domain concepts, reasoning, and English.",
+    },
+)
+
+
+def _build_ceat_tabs():
+    """Build tab definitions and branch PDF paths for the admission page."""
+    return [
+        {
+            **spec,
+            "items": [
+                {
+                    "code": branch["code"],
+                    "name": branch["name"],
+                    "pdf_path": f"pdfs/ceat/{branch['code']}_CEAT_{spec['suffix']}.pdf",
+                }
+                for branch in CEAT_BRANCHES
+            ],
+        }
+        for spec in CEAT_TAB_SPECS
+    ]
+
+
 def admission_page(request):
     hero_img = Hero_Image.objects.all().filter(page="admissions").first()
     hero_title = "Admission"
     return render(
         request,
         "admission.html",
-        context={"hero_img": hero_img, "hero_title": hero_title},
+        context={
+            "hero_img": hero_img,
+            "hero_title": hero_title,
+            "ceat_overviews": CEAT_OVERVIEWS,
+            "ceat_tabs": _build_ceat_tabs(),
+        },
     )
 
 
