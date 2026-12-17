@@ -80,11 +80,35 @@ CEAT_OVERVIEWS = (
 CEAT_BRANCHES = (
     {"code": "CE", "name": "Civil Engineering"},
     {"code": "CSE", "name": "Computer Science & Engineering"},
+    {
+        "code": "AIML",
+        "name": "Computer Science & Engineering (Artificial Intelligence and Machine Learning)",
+        "model_subtitle": "CEAT Model Question Paper (Domain Sections)",
+    },
+    {"code": "CSBS", "name": "Computer Science & Business Systems"},
+    {
+        "code": "CYBER",
+        "name": "Computer Science & Engineering (Cyber Security)",
+        "model_subtitle": "CEAT Model Question Paper (Domain Sections)",
+    },
     {"code": "CSDS", "name": "Computer Science & Engineering (Data Science)"},
-    {"code": "CSBS", "name": "Computer Science & Engineering (Business Systems)"},
     {"code": "ECE", "name": "Electronics & Communication Engineering"},
+    {
+        "code": "VLSI",
+        "name": "Electronics Engineering (VLSI Design and Technology)",
+    },
     {"code": "EEE", "name": "Electrical & Electronics Engineering"},
     {"code": "ME", "name": "Mechanical Engineering"},
+)
+
+CEAT_EXTRA_MODEL_PAPERS = (
+    {
+        "code": "PART D",
+        "name": "Professional Readiness (Common to All Branches)",
+        "subtitle": "CEAT Model Question Paper · Decision-Making MCQ Test (20 Questions · 10 Minutes)",
+        "pdf_path": "pdfs/ceat/Part_D_CEAT_Model_Question_Paper_2027.pdf",
+        "full_width": True,
+    },
 )
 
 CEAT_TAB_SPECS = (
@@ -94,7 +118,8 @@ CEAT_TAB_SPECS = (
         "icon": "description",
         "suffix": "Model_Question_Paper_2027",
         "doc_label": "CEAT Model Question Paper",
-        "description": "Branch-wise CEAT sample question papers to practice exam format, question patterns, and timing.",
+        "description": "Branch-wise CEAT sample question papers and Part D (Professional Readiness) to practice exam format, question patterns, and timing.",
+        "extra_items": CEAT_EXTRA_MODEL_PAPERS,
     },
     {
         "id": "syllabus",
@@ -103,6 +128,7 @@ CEAT_TAB_SPECS = (
         "suffix": "Syllabus_2027",
         "doc_label": "CEAT Syllabus",
         "description": "Detailed branch-wise CEAT entrance syllabus covering core subjects, domain concepts, reasoning, and English.",
+        "extra_items": (),
     },
 )
 
@@ -111,14 +137,29 @@ def _build_ceat_tabs():
     """Build tab definitions and branch PDF paths for the admission page."""
     return [
         {
-            **spec,
+            **{k: v for k, v in spec.items() if k != "extra_items"},
             "items": [
-                {
-                    "code": branch["code"],
-                    "name": branch["name"],
-                    "pdf_path": f"pdfs/ceat/{branch['code']}_CEAT_{spec['suffix']}.pdf",
-                }
-                for branch in CEAT_BRANCHES
+                *[
+                    {
+                        "code": branch["code"],
+                        "name": branch["name"],
+                        "subtitle": (
+                            branch.get("model_subtitle", spec["doc_label"])
+                            if spec["id"] == "model-paper"
+                            else spec["doc_label"]
+                        ),
+                        "pdf_path": f"pdfs/ceat/{branch['code']}_CEAT_{spec['suffix']}.pdf",
+                        "full_width": False,
+                    }
+                    for branch in CEAT_BRANCHES
+                ],
+                *[
+                    {
+                        "full_width": False,
+                        **extra,
+                    }
+                    for extra in spec["extra_items"]
+                ],
             ],
         }
         for spec in CEAT_TAB_SPECS

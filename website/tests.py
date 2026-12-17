@@ -4,25 +4,41 @@ from unittest.mock import MagicMock, patch
 from django.conf import settings
 from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
+from django.utils.html import escape
 
-from website.views import CEAT_BRANCHES, CEAT_OVERVIEWS, _build_ceat_tabs, admission_page
+from website.views import (
+    CEAT_BRANCHES,
+    CEAT_EXTRA_MODEL_PAPERS,
+    CEAT_OVERVIEWS,
+    _build_ceat_tabs,
+    admission_page,
+)
 
 
 class AdmissionCeatStaticAssetsTests(SimpleTestCase):
     def test_all_ceat_pdfs_exist_and_have_pdf_header(self):
         static_root = Path(settings.BASE_DIR) / "static"
         all_paths = [doc["pdf_path"] for doc in CEAT_OVERVIEWS]
+        expected_counts = {
+            "model-paper": len(CEAT_BRANCHES) + len(CEAT_EXTRA_MODEL_PAPERS),
+            "syllabus": len(CEAT_BRANCHES),
+        }
         for tab in _build_ceat_tabs():
-            self.assertEqual(len(tab["items"]), len(CEAT_BRANCHES))
+            self.assertEqual(len(tab["items"]), expected_counts[tab["id"]])
             all_paths.extend(item["pdf_path"] for item in tab["items"])
 
-        self.assertEqual(len(all_paths), 16)
+        self.assertEqual(len(all_paths), 23)
         for rel_path in all_paths:
             full_path = static_root / rel_path
             self.assertTrue(full_path.is_file(), f"Missing PDF: {full_path}")
             raw = full_path.read_bytes()
             self.assertTrue(raw.startswith(b"%PDF-"), f"Invalid PDF header: {full_path}")
             self.assertGreater(len(raw), 1024, f"Unexpectedly small PDF: {full_path}")
+
+        ceat_dir_pdfs = sorted(
+            f"pdfs/ceat/{p.name}" for p in (static_root / "pdfs" / "ceat").glob("*.pdf")
+        )
+        self.assertEqual(ceat_dir_pdfs, sorted(all_paths))
 
 
 class AdmissionPageTests(SimpleTestCase):
@@ -52,3 +68,4 @@ class AdmissionPageTests(SimpleTestCase):
             for item in tab["items"]:
                 self.assertIn(f"/static/{item['pdf_path']}", html)
                 self.assertIn(item["code"], html)
+                self.assertIn(escape(item["name"]), html)
